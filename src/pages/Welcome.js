@@ -1,19 +1,16 @@
-import { useEffect } from "react";
-import { Text, View, ImageBackground, StatusBar } from "react-native";
+import {
+  Text,
+  View,
+  ImageBackground,
+  StatusBar,
+  TouchableOpacity,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { styles } from "./Welcome.styles";
 
 export function Welcome({ navigation }) {
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      navigation.replace("Cadastro");
-    }, 5000);
-
-    return () => clearTimeout(timer);
-  }, [navigation]);
-
   return (
-    <SafeAreaView style={{ flex: 1 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#090d16" }}>
       <ImageBackground
         source={require("../../assets/fundo.jpg")}
         resizeMode="cover"
@@ -27,8 +24,27 @@ export function Welcome({ navigation }) {
               barStyle="light-content"
             />
             <View style={styles.subtitulo}>
-              <Text style={styles.titulo}>Aulas de Terças e Quintas</Text>
-              <Text style={styles.titulo}>3º Médio</Text>
+              <Text style={styles.eyebrow}>SENAI · MOBILE</Text>
+              <Text style={styles.titulo}>Swim Tracker</Text>
+              <Text style={styles.descricao}>
+                Organize seus equipamentos, próximas aulas e evolução dentro da piscina.
+              </Text>
+
+              <TouchableOpacity
+                style={styles.botaoPrimario}
+                activeOpacity={0.8}
+                onPress={() => navigation.navigate("Cadastro")}
+              >
+                <Text style={styles.textoBotaoPrimario}>COMEÇAR</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.botaoSecundario}
+                activeOpacity={0.8}
+                onPress={() => navigation.navigate("Login")}
+              >
+                <Text style={styles.textoBotaoSecundario}>JÁ TENHO CONTA</Text>
+              </TouchableOpacity>
             </View>
           </View>
         </View>

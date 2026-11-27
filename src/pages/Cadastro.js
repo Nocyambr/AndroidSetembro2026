@@ -1,59 +1,48 @@
-import {
-  ScrollView,
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  Alert,
-} from "react-native";
+import { ScrollView, View, Text, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { styles } from "./Cadastro.styles";
 import { useState } from "react";
-
+import { styles } from "./Cadastro.styles";
 import { CustomInput } from "../components/CustomInput";
+import { useAuth } from "../context/AuthContext";
 
 export function Cadastro({ navigation }) {
+  const { registerUser } = useAuth();
+  const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
+  const [erro, setErro] = useState("");
 
   function handleCadastro() {
-    //Verificar se há campos vazios ou preenchidos apenas com espaços.
-    if (!email.trim() || !senha.trim() || !confirmarSenha.trim()) {
-      Alert.alert(
-        "Campos incompletos",
-        "Por favor, preencha todos os campos do formulário.",
-      );
+    setErro("");
+
+    if (!nome.trim() || !email.trim() || !senha.trim() || !confirmarSenha.trim()) {
+      setErro("Por favor, preencha todos os campos do formulário.");
       return;
     }
 
     if (!email.includes("@") || !email.includes(".")) {
-      Alert.alert(
-        "E-mail inválido",
-        "Por favor, digite um endereço de email válido.",
-      );
+      setErro("Digite um endereço de e-mail válido.");
       return;
     }
 
     if (senha.length < 6) {
-      Alert.alert("Senha fraca", "A senha deve conter no mínimo 6 caracteres.");
+      setErro("A senha deve conter no mínimo 6 caracteres.");
       return;
     }
 
     if (senha !== confirmarSenha) {
-      Alert.alert(
-        "Senhas divergentes",
-        "A confirmação da senha não confere com a senha digitada",
-      );
+      setErro("A confirmação da senha não confere com a senha digitada.");
       return;
     }
 
-    Alert.alert("Parabéns!", "Conta criada com sucesso", [
-      {
-        text: "Ir para o login",
-        onPress: () => navigation.navigate("Login"),
-      },
-    ]);
+    const result = registerUser({ name: nome, email, password: senha });
+    if (!result.ok) {
+      setErro(result.error);
+      return;
+    }
+
+    navigation.replace("Dashboard");
   }
 
   return (
@@ -62,11 +51,33 @@ export function Cadastro({ navigation }) {
         <View style={styles.headerBox}>
           <Text style={styles.titulo}>CRIAR CONTA</Text>
           <Text style={styles.subtitulo}>
-            Preencha os dados para se cadastrar
+            Preencha os dados para começar no Swim Tracker
           </Text>
         </View>
 
         <View style={styles.formCard}>
+          {erro ? (
+            <View
+              style={{
+                backgroundColor: "rgba(239, 68, 68, 0.15)",
+                borderColor: "#ef4444",
+                borderWidth: 1,
+                borderRadius: 8,
+                padding: 12,
+                marginBottom: 16,
+              }}
+            >
+              <Text style={{ color: "#fca5a5", fontSize: 13 }}>{erro}</Text>
+            </View>
+          ) : null}
+
+          <CustomInput
+            label="NOME COMPLETO"
+            placeholder="Ex: Maycon Santos"
+            value={nome}
+            onChangeText={setNome}
+          />
+
           <CustomInput
             label="E-MAIL INSTITUCIONAL"
             placeholder="seu.nome@aluno.senai.br"
@@ -77,7 +88,7 @@ export function Cadastro({ navigation }) {
 
           <CustomInput
             label="SENHA"
-            placeholder="******"
+            placeholder="Mínimo 6 caracteres"
             secureTextEntry={true}
             value={senha}
             onChangeText={setSenha}
@@ -85,7 +96,7 @@ export function Cadastro({ navigation }) {
 
           <CustomInput
             label="CONFIRMAR SENHA"
-            placeholder="******"
+            placeholder="Repita a senha"
             secureTextEntry={true}
             value={confirmarSenha}
             onChangeText={setConfirmarSenha}
@@ -93,7 +104,7 @@ export function Cadastro({ navigation }) {
 
           <TouchableOpacity
             style={styles.botaoCadastro}
-            activeOpacity={0.6}
+            activeOpacity={0.7}
             onPress={handleCadastro}
           >
             <Text style={styles.textoBotao}>CADASTRAR</Text>
