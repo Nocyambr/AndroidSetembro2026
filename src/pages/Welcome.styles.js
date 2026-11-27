@@ -39,9 +39,12 @@ export const styles = StyleSheet.create({
   },
   background: {
     flex: 1,
+    width: "100%",
+    height: "100%",
   },
   overlay: {
     flex: 1,
+    width: "100%",
     backgroundColor: "rgba(9, 13, 22, 0.72)",
   },
   botaoPrimario: {
